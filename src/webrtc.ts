@@ -1,24 +1,26 @@
-const pc = new RTCPeerConnection();
+import parseSessionDescription from "./lib/parseSession";
 
 const localAudio = document.querySelector<HTMLAudioElement>("#localAudio");
 const remoteAudio = document.querySelector<HTMLAudioElement>("#remoteAudio");
 const offerText = document.querySelector<HTMLTextAreaElement>("#offer");
 
-const createOfferBtn = (document.querySelector<HTMLButtonElement>("#createOfferBtn")!.onclick = createOffer);
-const acceptOfferBtn = (document.querySelector<HTMLButtonElement>("#acceptOfferBtn")!.onclick = acceptOffer);
-const acceptAnswerBtn = (document.querySelector<HTMLButtonElement>("#acceptAnswerBtn")!.onclick = acceptAnswer);
+const createOfferBtn = document.querySelector<HTMLButtonElement>("#createOfferBtn");
+const acceptOfferBtn = document.querySelector<HTMLButtonElement>("#acceptOfferBtn");
+const acceptAnswerBtn = document.querySelector<HTMLButtonElement>("#acceptAnswerBtn");
 
+const pc = new RTCPeerConnection();
 let localStream: MediaStream;
 
 async function init() {
+  if (!localAudio || !remoteAudio || !offerText) return;
   try {
     localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    console.log(localStream);
   } catch (err) {
     console.error("Cannot access microphone:", err);
     alert("لطفاً میکروفون خود را فعال کنید.");
     return;
   }
-
   localAudio.srcObject = localStream;
 
   localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
@@ -40,7 +42,9 @@ async function createOffer() {
 }
 
 async function acceptOffer() {
-  const offer = JSON.parse(offerText.value);
+  if (!offerText?.value) return;
+  const offer = parseSessionDescription(offerText.value);
+  if (!offer) return;
   await pc.setRemoteDescription(offer);
 
   const answer = await pc.createAnswer();
@@ -50,8 +54,14 @@ async function acceptOffer() {
 }
 
 async function acceptAnswer() {
-  const answer = JSON.parse(offerText.value);
+  if (!offerText?.value) return;
+
+  const answer = parseSessionDescription(offerText.value);
+  if (!answer) return;
   await pc.setRemoteDescription(answer);
 }
 
 init();
+createOfferBtn?.addEventListener("click", () => createOffer());
+acceptOfferBtn?.addEventListener("click", () => acceptOffer());
+acceptAnswerBtn?.addEventListener("click", () => acceptAnswer());

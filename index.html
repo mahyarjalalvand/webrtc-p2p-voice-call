@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- <link rel="icon" type="image/svg+xml" href="/vite.svg" /> -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>webrtc2</title>
+  </head>
+  <body>
+    <h3>Local</h3>
+    <audio id="localAudio" autoplay muted></audio>
+
+    <h3>Remote</h3>
+    <audio id="remoteAudio" autoplay></audio>
+
+    <hr />
+
+    <button id="createOfferBtn">create offer</button>
+    <button id="acceptOfferBtn">accept offer</button>
+    <button id="acceptAnswerBtn">Set Answer</button>
+
+    <br /><br />
+
+    <textarea id="offer" style="width: 100%; height: 150px"></textarea>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
